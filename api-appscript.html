@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spreadsheet Api Using Appscript</title>
+     <!-- Bootstrap CSS CDN -->
+     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-4bw+/aepP/YC94hEpVNVgiZdgIC5+VKNBQNGCHeKRQN+PtmoHDEXuppvnDJzQIu9" crossorigin="anonymous">
+     <!-- Bootstrap JavaScript Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm" crossorigin="anonymous"></script>
+  </head>
+  </head>
+  <body>
+    <div class="container-fluid my-4" data-section-type="get-products">
+      <div class="col-12 text-center mb-4">
+        <h1 class="fw-bold">Our Products</h1>
+        <div id="products-container" class="row g-4 justify-content-center">
+          <div
+            class="d-flex justify-content-center align-items-center py-5 w-100"
+          >
+            <div class="spinner-border text-primary" role="status"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const apiUrl =
+        "https://script.googleusercontent.com/macros/echo?user_content_key=AehSKLhyX1AhCPTYlldVBJ2M88C8KGMoN4HwpBHF6oGSXnf4vWMKuZ9Ig3e6RpM6g1yiQnvwYWRKP3m-FhePBZFjMjaGLLS9Rkro24Lame4BrTjdEI524FpcqBJkzVx8Vvkk1xhf4xP8wBOLF3oAZMiYt7VB8kl0fa0s6lCwrQVSSetZEAMSpk1w_LIOEwjC8iKeizJEEtCVbtnJa_HNGimmhyhCUGsz2yU8q2c4pHz7oS9MEGWvKu7giJUvBbVMOfcfvpkSqkiqrPnIcnyE8F-5HDBOqyWCPg&lib=MCRoFENGD3X6kFkngb68rBvOzS2ohevgh";
+
+      const productsContainer = document.getElementById("products-container");
+
+      async function loadProducts() {
+        try {
+          const response = await fetch(apiUrl, { cache: "no-store" });
+          if (!response.ok)
+            throw new Error(`HTTP error! status: ${response.status}`);
+
+          const data = await response.json();
+          if (data.error) throw new Error(data.error);
+
+          const products = data.products || [];
+          let cardsHTML = "";
+
+          products.forEach((product) => {
+            console.log("product", product);
+            const title = product.Title;
+            const imageUrl = product["Image Src"];
+            const price = product["Variant Price"];
+            const vendor = product.Vendor;
+
+            cardsHTML += `
+          <div class="col-sm-6 col-md-4 col-lg-3 d-flex">
+            <div class="card h-100 shadow-sm border-0 flex-fill">
+              <img src="${imageUrl}" class="card-img-top" alt="${title}">
+              <div class="card-body">
+                <h5 class="card-title text-truncate" title="${title}">${title}</h5>
+                <p class="text-muted mb-1">By: ${vendor}</p>
+                <p class="fw-bold text-primary mb-0">$${price}</p>
+              </div>
+            </div>
+          </div>
+        `;
+          });
+
+          productsContainer.innerHTML = cardsHTML;
+          productsContainer.classList.add("justify-content-center");
+        } catch (error) {
+          productsContainer.innerHTML = `<p class="text-danger text-center">Failed to load products: ${error.message}</p>`;
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", loadProducts);
+    </script>
+  </body>
+</html>
